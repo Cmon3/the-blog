@@ -1,0 +1,54 @@
+<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradient for wings -->
+    <linearGradient id="wingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9333ea;stop-opacity:0.3" />
+      <stop offset="50%" style="stop-color:#6366f1;stop-opacity:0.2" />
+      <stop offset="100%" style="stop-color:#10b981;stop-opacity:0.3" />
+    </linearGradient>
+    
+    <!-- Gradient for body -->
+    <linearGradient id="bodyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1;stop-opacity:0.9" />
+      <stop offset="50%" style="stop-color:#8b5cf6;stop-opacity:0.8" />
+      <stop offset="100%" style="stop-color:#059669;stop-opacity:0.9" />
+    </linearGradient>
+    
+    <!-- Wing stroke gradient -->
+    <linearGradient id="wingStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7c3aed" />
+      <stop offset="100%" style="stop-color:#059669" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Upper wings -->
+  <ellipse cx="75" cy="45" rx="35" ry="15" fill="url(#wingGradient)" stroke="url(#wingStroke)" stroke-width="1.5" opacity="0.8" transform="rotate(-15 75 45)" />
+  <ellipse cx="125" cy="45" rx="35" ry="15" fill="url(#wingGradient)" stroke="url(#wingStroke)" stroke-width="1.5" opacity="0.8" transform="rotate(15 125 45)" />
+  
+  <!-- Lower wings -->
+  <ellipse cx="80" cy="65" rx="28" ry="12" fill="url(#wingGradient)" stroke="url(#wingStroke)" stroke-width="1.5" opacity="0.7" transform="rotate(-10 80 65)" />
+  <ellipse cx="120" cy="65" rx="28" ry="12" fill="url(#wingGradient)" stroke="url(#wingStroke)" stroke-width="1.5" opacity="0.7" transform="rotate(10 120 65)" />
+  
+  <!-- Wing details - delicate lines -->
+  <path d="M 55 40 Q 75 35 95 40" stroke="#7c3aed" stroke-width="0.8" fill="none" opacity="0.6" />
+  <path d="M 105 40 Q 125 35 145 40" stroke="#7c3aed" stroke-width="0.8" fill="none" opacity="0.6" />
+  <path d="M 60 60 Q 80 55 100 60" stroke="#059669" stroke-width="0.8" fill="none" opacity="0.6" />
+  <path d="M 100 60 Q 120 55 140 60" stroke="#059669" stroke-width="0.8" fill="none" opacity="0.6" />
+  
+  <!-- Body -->
+  <ellipse cx="100" cy="25" rx="3" ry="3" fill="url(#bodyGradient)" />
+  <rect x="97" y="28" width="6" height="50" rx="3" fill="url(#bodyGradient)" />
+  <ellipse cx="100" cy="82" rx="2" ry="4" fill="url(#bodyGradient)" />
+  
+  <!-- Subtle mystical elements -->
+  <circle cx="100" cy="40" r="1.5" fill="#a855f7" opacity="0.4" />
+  <circle cx="100" cy="50" r="1" fill="#10b981" opacity="0.5" />
+  <circle cx="100" cy="60" r="1.5" fill="#6366f1" opacity="0.4" />
+  
+  <!-- Antennae -->
+  <path d="M 98 25 Q 95 20 93 18" stroke="url(#bodyGradient)" stroke-width="1.5" fill="none" stroke-linecap="round" />
+  <path d="M 102 25 Q 105 20 107 18" stroke="url(#bodyGradient)" stroke-width="1.5" fill="none" stroke-linecap="round" />
+  
+  <!-- Subtle glow effect -->
+  <ellipse cx="100" cy="55" rx="45" ry="25" fill="none" stroke="#a855f7" stroke-width="0.5" opacity="0.2" />
+</svg>
