@@ -1,50 +1,98 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+/* Tailwind v4 is configured here (CSS-first) instead of tailwind.config.js. */
+@theme {
+  /* Custom colors extracted from the dragonfly logo.
+     Each --color-* variable becomes utilities like bg-primary-purple, text-accent-green. */
+  --color-primary-purple: #9333ea;
+  --color-secondary-indigo: #6366f1;
+  --color-accent-green: #10b981;
+  --color-deep-purple: #7c3aed;
+  --color-emerald: #059669;
+  --color-violet: #8b5cf6;
+  --color-light-purple: #a855f7;
+
+  /* Gradients kept as variables so they can be reused; the bg-gradient-*
+     utilities below point at them. */
+  --gradient-primary: linear-gradient(135deg, #9333ea, #6366f1, #10b981);
+  --gradient-wing: linear-gradient(
+    135deg,
+    rgba(147, 51, 234, 0.3),
+    rgba(99, 102, 241, 0.2),
+    rgba(16, 185, 129, 0.3)
+  );
+  --gradient-text: linear-gradient(135deg, #7c3aed, #059669);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+/* In v4 `backgroundImage` is not a theme namespace, so custom gradients are
+   declared as utilities. Same class names as before. */
+@utility bg-gradient-primary {
+  background-image: var(--gradient-primary);
+}
+@utility bg-gradient-wing {
+  background-image: var(--gradient-wing);
+}
+@utility bg-gradient-text {
+  background-image: var(--gradient-text);
+}
+
+/* Everything below lives in @layer base on purpose: in v4 unlayered CSS beats
+   every Tailwind utility regardless of specificity, so the old global
+   `* { margin: 0 }` would have wiped out all margin/padding classes. */
+@layer base {
+  /* v4 changed the default border color to currentColor; restore v3's gray. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
   }
-}
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
+  :root {
+    --foreground-rgb: 0, 0, 0;
+    --background-start-rgb: 214, 219, 220;
+    --background-end-rgb: 255, 255, 255;
+  }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --foreground-rgb: 255, 255, 255;
+      --background-start-rgb: 0, 0, 0;
+      --background-end-rgb: 0, 0, 0;
+    }
+  }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-}
+  * {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  html,
+  body {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+  body {
+    color: rgb(var(--foreground-rgb));
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        rgb(var(--background-end-rgb))
+      )
+      rgb(var(--background-start-rgb));
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html {
+      color-scheme: dark;
+    }
   }
 }

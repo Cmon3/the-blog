@@ -9,6 +9,9 @@
  */
 
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { isLocale, localePath } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 
 // Featured posts data - consider moving to a separate data file or CMS
 const featuredPosts = [
@@ -35,17 +38,21 @@ const featuredPosts = [
   }
 ]
 
-export default function Home() {
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  if (!isLocale(locale)) notFound()
+  const dict = getDictionary(locale).home
+
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Hero Section */}
       <section className="text-center py-16 bg-gradient-wing rounded-2xl mb-12 relative overflow-hidden">
         <div className="relative z-10">
           <h1 className="text-5xl font-bold mb-6 bg-gradient-text bg-clip-text text-transparent">
-            Welcome to The Wiggliest
+            {dict.heroTitle}
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Where thoughts take flight and ideas transform
+            {dict.heroSubtitle}
           </p>
         </div>
         
@@ -63,7 +70,7 @@ export default function Home() {
       {/* Featured Posts */}
       <section>
         <h2 className="text-3xl font-bold text-center mb-12 text-gray-900">
-          Latest Posts
+          {dict.latestPosts}
         </h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -85,10 +92,10 @@ export default function Home() {
               </p>
               
               <Link
-                href={`/posts/${post.slug}`}
+                href={localePath(locale, `/posts/${post.slug}`)}
                 className="inline-flex items-center space-x-2 text-secondary-indigo hover:text-deep-purple font-semibold transition-colors group"
               >
-                <span>Read More</span>
+                <span>{dict.readMore}</span>
                 <span className="transform group-hover:translate-x-1 transition-transform">→</span>
               </Link>
               
@@ -102,16 +109,16 @@ export default function Home() {
       {/* CTA Section */}
       <section className="text-center py-16 mt-16">
         <h2 className="text-3xl font-bold mb-6 text-gray-900">
-          Explore More Stories
+          {dict.ctaTitle}
         </h2>
         <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-          Dive deeper into our collection of thoughtful articles and insights
+          {dict.ctaText}
         </p>
         <Link
-          href="/posts"
+          href={localePath(locale, '/posts')}
           className="inline-flex items-center space-x-2 bg-gradient-primary text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition-all duration-300 hover:scale-105"
         >
-          <span>View All Posts</span>
+          <span>{dict.viewAll}</span>
           <span>→</span>
         </Link>
       </section>

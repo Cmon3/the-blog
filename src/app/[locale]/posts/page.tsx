@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { isLocale, localePath } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 
 const allPosts = [
   {
@@ -57,24 +60,27 @@ const allPosts = [
   }
 ]
 
-const categories = ['All', 'Technology', 'Philosophy', 'Wellness', 'Science', 'Personal Growth', 'Environment']
 
-export default function Posts() {
+export default async function Posts({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  if (!isLocale(locale)) notFound()
+  const dict = getDictionary(locale).posts
+
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold mb-4 bg-gradient-text bg-clip-text text-transparent">
-          All Posts
+          {dict.title}
         </h1>
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-          Explore our collection of thoughtful articles on technology, nature, and personal growth
+          {dict.subtitle}
         </p>
       </div>
 
       {/* Categories Filter */}
       <div className="flex flex-wrap justify-center gap-3 mb-12">
-        {categories.map((category) => (
+        {dict.categories.map((category) => (
           <button
             key={category}
             className="px-4 py-2 rounded-full border border-gray-200 text-gray-600 hover:border-secondary-indigo hover:text-secondary-indigo transition-colors duration-300 bg-white hover:bg-gray-50"
@@ -102,7 +108,7 @@ export default function Posts() {
             {/* Post Content */}
             <div className="mb-4">
               <h2 className="text-xl font-semibold text-gray-900 mb-3 group-hover:text-secondary-indigo transition-colors">
-                <Link href={`/posts/${post.slug}`} className="hover:underline">
+                <Link href={localePath(locale, `/posts/${post.slug}`)} className="hover:underline">
                   {post.title}
                 </Link>
               </h2>
@@ -116,10 +122,10 @@ export default function Posts() {
             </p>
             
             <Link
-              href={`/posts/${post.slug}`}
+              href={localePath(locale, `/posts/${post.slug}`)}
               className="inline-flex items-center space-x-2 text-secondary-indigo hover:text-deep-purple font-semibold transition-colors group"
             >
-              <span>Read More</span>
+              <span>{dict.readMore}</span>
               <span className="transform group-hover:translate-x-1 transition-transform">→</span>
             </Link>
             
@@ -132,7 +138,7 @@ export default function Posts() {
       {/* Load More Button */}
       <div className="text-center mt-12">
         <button className="bg-gradient-wing text-deep-purple px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition-all duration-300 border border-deep-purple/20 hover:border-deep-purple/40">
-          Load More Posts
+          {dict.loadMore}
         </button>
       </div>
     </div>

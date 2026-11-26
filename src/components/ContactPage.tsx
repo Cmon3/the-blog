@@ -12,8 +12,11 @@
 'use client' // Required for useState hook
 
 import { useState } from 'react'
+import Link from 'next/link'
+import { localePath, type Locale } from '@/i18n/config'
+import type { Dictionary } from '@/i18n/dictionaries'
 
-export default function Contact() {
+export default function ContactPage({ locale, dict }: { locale: Locale; dict: Dictionary['contact'] }) {
   // Form state management - tracks all form field values
   const [formData, setFormData] = useState({
     name: '',
@@ -44,7 +47,7 @@ export default function Contact() {
     
     // TODO: Replace this with actual form submission to your backend
     // Examples: send to API endpoint, Formspree, Netlify Forms, etc.
-    alert('Thank you for your message! We\'ll get back to you soon.')
+    alert(dict.thanks)
     
     // Reset form after submission
     setFormData({ name: '', email: '', subject: '', message: '' })
@@ -55,10 +58,10 @@ export default function Contact() {
       {/* Header */}
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold mb-6 bg-gradient-text bg-clip-text text-transparent">
-          Get In Touch
+          {dict.title}
         </h1>
         <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-          We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+          {dict.subtitle}
         </p>
       </div>
 
@@ -67,7 +70,7 @@ export default function Contact() {
         <div className="lg:col-span-1">
           <div className="bg-gradient-wing rounded-2xl p-8 h-fit">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Connect With Us
+              {dict.connectTitle}
             </h2>
             
             <div className="space-y-6">
@@ -76,7 +79,7 @@ export default function Contact() {
                   <span className="text-primary-purple text-lg">✉</span>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">Email</h3>
+                  <h3 className="font-semibold text-gray-900">{dict.email}</h3>
                   <p className="text-gray-600">hello@dragonflyblog.com</p>
                 </div>
               </div>
@@ -86,8 +89,8 @@ export default function Contact() {
                   <span className="text-secondary-indigo text-lg">🌐</span>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">Social Media</h3>
-                  <p className="text-gray-600">Follow our journey</p>
+                  <h3 className="font-semibold text-gray-900">{dict.social}</h3>
+                  <p className="text-gray-600">{dict.socialText}</p>
                 </div>
               </div>
 
@@ -96,31 +99,21 @@ export default function Contact() {
                   <span className="text-accent-green text-lg">📍</span>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">Location</h3>
-                  <p className="text-gray-600">Remote • Global Community</p>
+                  <h3 className="font-semibold text-gray-900">{dict.location}</h3>
+                  <p className="text-gray-600">{dict.locationText}</p>
                 </div>
               </div>
             </div>
 
             <div className="mt-8 pt-6 border-t border-gray-200">
-              <h3 className="font-semibold text-gray-900 mb-4">Why Reach Out?</h3>
+              <h3 className="font-semibold text-gray-900 mb-4">{dict.whyTitle}</h3>
               <ul className="space-y-2 text-gray-600 text-sm">
-                <li className="flex items-center space-x-2">
-                  <span className="w-1.5 h-1.5 bg-primary-purple rounded-full"></span>
-                  <span>Share your story or insights</span>
-                </li>
-                <li className="flex items-center space-x-2">
-                  <span className="w-1.5 h-1.5 bg-secondary-indigo rounded-full"></span>
-                  <span>Collaborate on content</span>
-                </li>
-                <li className="flex items-center space-x-2">
-                  <span className="w-1.5 h-1.5 bg-accent-green rounded-full"></span>
-                  <span>Ask questions or provide feedback</span>
-                </li>
-                <li className="flex items-center space-x-2">
-                  <span className="w-1.5 h-1.5 bg-deep-purple rounded-full"></span>
-                  <span>Suggest topics for future posts</span>
-                </li>
+                {dict.reasons.map((reason, i) => (
+                  <li key={reason} className="flex items-center space-x-2">
+                    <span className={`w-1.5 h-1.5 ${['bg-primary-purple', 'bg-secondary-indigo', 'bg-accent-green', 'bg-deep-purple'][i % 4]} rounded-full`}></span>
+                    <span>{reason}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -130,13 +123,13 @@ export default function Contact() {
         <div className="lg:col-span-2">
           <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-8 shadow-md border border-gray-100">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Send us a Message
+              {dict.formTitle}
             </h2>
 
             <div className="grid md:grid-cols-2 gap-6 mb-6">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                  Your Name *
+                  {dict.name}
                 </label>
                 <input
                   type="text"
@@ -146,13 +139,13 @@ export default function Contact() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-secondary-indigo focus:border-transparent transition-all duration-300"
-                  placeholder="Enter your full name"
+                  placeholder={dict.namePlaceholder}
                 />
               </div>
 
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                  Email Address *
+                  {dict.emailLabel}
                 </label>
                 <input
                   type="email"
@@ -162,14 +155,14 @@ export default function Contact() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-secondary-indigo focus:border-transparent transition-all duration-300"
-                  placeholder="Enter your email"
+                  placeholder={dict.emailPlaceholder}
                 />
               </div>
             </div>
 
             <div className="mb-6">
               <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-2">
-                Subject *
+                {dict.subject}
               </label>
               <input
                 type="text"
@@ -179,13 +172,13 @@ export default function Contact() {
                 onChange={handleChange}
                 required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-secondary-indigo focus:border-transparent transition-all duration-300"
-                placeholder="What's this about?"
+                placeholder={dict.subjectPlaceholder}
               />
             </div>
 
             <div className="mb-8">
               <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
-                Message *
+                {dict.message}
               </label>
               <textarea
                 id="message"
@@ -195,7 +188,7 @@ export default function Contact() {
                 onChange={handleChange}
                 required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-secondary-indigo focus:border-transparent transition-all duration-300 resize-vertical"
-                placeholder="Share your thoughts, questions, or ideas..."
+                placeholder={dict.messagePlaceholder}
               />
             </div>
 
@@ -204,19 +197,19 @@ export default function Contact() {
                 type="submit"
                 className="flex-1 bg-gradient-primary text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition-all duration-300 hover:scale-105"
               >
-                Send Message
+                {dict.send}
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({ name: '', email: '', subject: '', message: '' })}
                 className="px-8 py-3 border border-gray-300 text-gray-600 rounded-lg font-semibold hover:bg-gray-50 transition-all duration-300"
               >
-                Clear Form
+                {dict.clear}
               </button>
             </div>
 
             <p className="text-sm text-gray-500 mt-4">
-              * Required fields. We respect your privacy and will never share your information.
+              {dict.required}
             </p>
           </form>
         </div>
@@ -226,24 +219,24 @@ export default function Contact() {
       <div className="mt-16 text-center">
         <div className="bg-gradient-wing rounded-2xl p-8">
           <h2 className="text-2xl font-semibold text-gray-900 mb-4">
-            Join Our Community
+            {dict.joinTitle}
           </h2>
           <p className="text-gray-700 mb-6 max-w-2xl mx-auto">
-            Stay updated with our latest posts and be part of meaningful conversations that inspire growth and transformation.
+            {dict.joinText}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="/posts"
+            <Link
+              href={localePath(locale, '/posts')}
               className="inline-flex items-center justify-center space-x-2 bg-white text-secondary-indigo px-6 py-3 rounded-lg font-semibold border border-secondary-indigo hover:bg-secondary-indigo hover:text-white transition-all duration-300"
             >
-              <span>Browse Articles</span>
+              <span>{dict.browse}</span>
               <span>📚</span>
-            </a>
+            </Link>
             <a
               href="#newsletter"
               className="inline-flex items-center justify-center space-x-2 text-deep-purple px-6 py-3 rounded-lg font-semibold hover:bg-white/50 transition-all duration-300 border border-deep-purple/30"
             >
-              <span>Subscribe to Newsletter</span>
+              <span>{dict.newsletter}</span>
               <span>✨</span>
             </a>
           </div>

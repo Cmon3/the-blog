@@ -62,3 +62,4 @@ backup/
 # Package lock files (choose one based on your preference)
 # yarn.lock
 # pnpm-lock.yaml
+*.tsbuildinfo

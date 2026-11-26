@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { isLocale, localePath, locales } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 
 // Sample blog posts data
 const posts = {
@@ -148,8 +150,16 @@ const posts = {
   }
 }
 
-export default function BlogPost({ params }: { params: { slug: string } }) {
-  const post = posts[params.slug as keyof typeof posts]
+export default async function BlogPost({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>
+}) {
+  // `params` is a Promise in Next 15+/16.
+  const { locale, slug } = await params
+  if (!isLocale(locale)) notFound()
+  const dict = getDictionary(locale).posts
+  const post = posts[slug as keyof typeof posts]
 
   if (!post) {
     notFound()
@@ -160,11 +170,11 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
       {/* Navigation */}
       <nav className="mb-8">
         <Link 
-          href="/posts" 
+          href={localePath(locale, '/posts')} 
           className="inline-flex items-center space-x-2 text-secondary-indigo hover:text-deep-purple transition-colors"
         >
           <span>←</span>
-          <span>Back to Posts</span>
+          <span>{dict.backToPosts}</span>
         </Link>
       </nav>
 
@@ -217,24 +227,24 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
       <footer className="mt-16 pt-8 border-t border-gray-200">
         <div className="bg-gradient-wing rounded-2xl p-8">
           <h3 className="text-2xl font-semibold text-gray-900 mb-4">
-            Continue the Journey
+            {dict.continueTitle}
           </h3>
           <p className="text-gray-700 mb-6">
-            Thank you for reading! We'd love to hear your thoughts and continue the conversation.
+            {dict.continueText}
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
-              href="/posts"
+              href={localePath(locale, '/posts')}
               className="inline-flex items-center justify-center space-x-2 bg-gradient-primary text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition-all duration-300"
             >
-              <span>Explore More Posts</span>
+              <span>{dict.exploreMore}</span>
               <span>→</span>
             </Link>
             <Link
-              href="/contact"
+              href={localePath(locale, '/contact')}
               className="inline-flex items-center justify-center space-x-2 border border-secondary-indigo text-secondary-indigo px-6 py-3 rounded-lg font-semibold hover:bg-secondary-indigo hover:text-white transition-all duration-300"
             >
-              <span>Share Your Thoughts</span>
+              <span>{dict.shareThoughts}</span>
               <span>💭</span>
             </Link>
           </div>
@@ -246,7 +256,6 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
 
 // Generate static params for all known posts
 export function generateStaticParams() {
-  return Object.keys(posts).map((slug) => ({
-    slug,
-  }))
+  // One page per (locale, slug) pair. Post bodies are English-only for now.
+  return locales.flatMap((locale) => Object.keys(posts).map((slug) => ({ locale, slug })))
 }
