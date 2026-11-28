@@ -12,28 +12,36 @@ const WEB3FORMS_URL = 'https://api.web3forms.com/submit'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const field =
-  'mt-1.5 block w-full min-h-11 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-muted aria-[invalid=true]:border-red-600'
+  'mt-1.5 block w-full min-h-11 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-muted aria-[invalid=true]:border-red-600 disabled:cursor-not-allowed'
 
 /**
  * Contact form posting straight from the browser to Web3Forms (static site,
  * no backend). The access key is public by design (it only allows sending to
- * the owner's inbox, which is configured on the Web3Forms side), so it is
- * safe in the client bundle. No email address appears anywhere in this code.
+ * the studio's inbox configured on Web3Forms), so it is safe in the client
+ * bundle. If `accessKey` is not configured yet, the form stays disabled and
+ * displays a clear notice instead of failing.
  */
 export default function ContactForm({
   locale,
   dict,
   accessKey,
+  idPrefix = 'contact',
 }: {
   locale: Locale
   dict: Dictionary['contact']
-  accessKey: string
+  accessKey?: string
+  idPrefix?: string
 }) {
   const [status, setStatus] = useState<Status>('idle')
   const [errors, setErrors] = useState<Errors>({})
+  const isActive = Boolean(accessKey && accessKey.trim().length > 0)
+
+  const id = (name: string) => `${idPrefix}-${name}`
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (!isActive || !accessKey) return
+
     const form = e.currentTarget
     const data = new FormData(form)
     const name = String(data.get('name') ?? '').trim()
@@ -88,115 +96,127 @@ export default function ContactForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
-      <div>
-        <label htmlFor="name" className="text-sm font-medium">
-          {dict.name}
-        </label>
-        <input
-          id="name"
-          name="name"
-          type="text"
-          autoComplete="name"
-          required
-          aria-invalid={!!errors.name}
-          aria-describedby={errors.name ? 'name-error' : undefined}
-          className={field}
-        />
-        {errors.name && (
-          <p id="name-error" className="mt-1.5 text-sm text-red-700 dark:text-red-400">
-            {errors.name}
-          </p>
-        )}
-      </div>
+    <div className="space-y-5">
+      {!isActive && (
+        <p role="status" className="rounded-xl border border-line bg-bg px-4 py-3.5 text-sm text-muted">
+          {dict.missingKey}
+        </p>
+      )}
 
-      <div>
-        <label htmlFor="email" className="text-sm font-medium">
-          {dict.email}
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          aria-invalid={!!errors.email}
-          aria-describedby={errors.email ? 'email-error' : undefined}
-          className={field}
-        />
-        {errors.email && (
-          <p id="email-error" className="mt-1.5 text-sm text-red-700 dark:text-red-400">
-            {errors.email}
-          </p>
-        )}
-      </div>
+      <form onSubmit={onSubmit} noValidate>
+        <fieldset disabled={!isActive} className={`space-y-5 ${!isActive ? 'opacity-60' : ''}`}>
+          <div>
+            <label htmlFor={id('name')} className="text-sm font-medium">
+              {dict.name}
+            </label>
+            <input
+              id={id('name')}
+              name="name"
+              type="text"
+              autoComplete="name"
+              required
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? id('name-error') : undefined}
+              className={field}
+            />
+            {errors.name && (
+              <p id={id('name-error')} className="mt-1.5 text-sm text-red-700 dark:text-red-400">
+                {errors.name}
+              </p>
+            )}
+          </div>
 
-      <div>
-        <label htmlFor="message" className="text-sm font-medium">
-          {dict.message}
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          rows={6}
-          required
-          aria-invalid={!!errors.message}
-          aria-describedby={errors.message ? 'message-error' : undefined}
-          className={field}
-        />
-        {errors.message && (
-          <p id="message-error" className="mt-1.5 text-sm text-red-700 dark:text-red-400">
-            {errors.message}
-          </p>
-        )}
-      </div>
+          <div>
+            <label htmlFor={id('email')} className="text-sm font-medium">
+              {dict.email}
+            </label>
+            <input
+              id={id('email')}
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? id('email-error') : undefined}
+              className={field}
+            />
+            {errors.email && (
+              <p id={id('email-error')} className="mt-1.5 text-sm text-red-700 dark:text-red-400">
+                {errors.email}
+              </p>
+            )}
+          </div>
 
-      {/* Honeypot (Web3Forms "botcheck"): hidden from people and screen readers. */}
-      <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          <div>
+            <label htmlFor={id('message')} className="text-sm font-medium">
+              {dict.message}
+            </label>
+            <textarea
+              id={id('message')}
+              name="message"
+              rows={5}
+              required
+              aria-invalid={!!errors.message}
+              aria-describedby={errors.message ? id('message-error') : undefined}
+              className={field}
+            />
+            {errors.message && (
+              <p id={id('message-error')} className="mt-1.5 text-sm text-red-700 dark:text-red-400">
+                {errors.message}
+              </p>
+            )}
+          </div>
 
-      <div>
-        <div className="flex items-start gap-3">
-          <input
-            id="consent"
-            name="consent"
-            type="checkbox"
-            required
-            aria-invalid={!!errors.consent}
-            aria-describedby={errors.consent ? 'consent-error' : undefined}
-            className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
-          />
-          <label htmlFor="consent" className="text-sm text-muted">
-            {dict.consentBefore}
-            <Link href={localePath(locale, '/privacy')} className="text-accent underline underline-offset-4 hover:text-accent-hover">
-              {dict.consentLink}
-            </Link>
-            {dict.consentAfter}
-          </label>
-        </div>
-        {errors.consent && (
-          <p id="consent-error" className="mt-1.5 text-sm text-red-700 dark:text-red-400">
-            {errors.consent}
-          </p>
-        )}
-      </div>
+          {/* Honeypot (Web3Forms "botcheck"): hidden from people and screen readers. */}
+          <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
-      <button
-        type="submit"
-        disabled={status === 'sending'}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-6 text-sm font-semibold text-accent-on transition-colors hover:bg-accent-hover disabled:opacity-60 sm:w-auto"
-      >
-        {status === 'sending' ? dict.sending : dict.submit}
-      </button>
+          <div>
+            <div className="flex items-start gap-3">
+              <input
+                id={id('consent')}
+                name="consent"
+                type="checkbox"
+                required
+                aria-invalid={!!errors.consent}
+                aria-describedby={errors.consent ? id('consent-error') : undefined}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
+              />
+              <label htmlFor={id('consent')} className="text-sm text-muted">
+                {dict.consentBefore}
+                <Link href={localePath(locale, '/privacy')} className="text-accent underline underline-offset-4 hover:text-accent-hover">
+                  {dict.consentLink}
+                </Link>
+                {dict.consentAfter}
+              </label>
+            </div>
+            {errors.consent && (
+              <p id={id('consent-error')} className="mt-1.5 text-sm text-red-700 dark:text-red-400">
+                {errors.consent}
+              </p>
+            )}
+          </div>
 
-      {/* Always in the DOM so screen readers announce changes politely. */}
-      <div aria-live="polite" role="status" className="min-h-6 text-sm">
-        {status === 'sending' && <p className="text-muted">{dict.sending}</p>}
-        {status === 'success' && <p className="font-medium">{dict.success}</p>}
-        {status === 'error' && <p className="font-medium text-red-700 dark:text-red-400">{dict.error}</p>}
-        {status === 'network-error' && (
-          <p className="font-medium text-red-700 dark:text-red-400">{dict.networkError}</p>
-        )}
-      </div>
-    </form>
+          <button
+            type="submit"
+            disabled={!isActive || status === 'sending'}
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-6 text-sm font-semibold text-accent-on transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          >
+            {status === 'sending' ? dict.sending : dict.submit}
+          </button>
+
+          {/* Always in the DOM so screen readers announce changes politely. */}
+          {isActive && (
+            <div aria-live="polite" role="status" className="min-h-6 text-sm">
+              {status === 'sending' && <p className="text-muted">{dict.sending}</p>}
+              {status === 'success' && <p className="font-medium">{dict.success}</p>}
+              {status === 'error' && <p className="font-medium text-red-700 dark:text-red-400">{dict.error}</p>}
+              {status === 'network-error' && (
+                <p className="font-medium text-red-700 dark:text-red-400">{dict.networkError}</p>
+              )}
+            </div>
+          )}
+        </fieldset>
+      </form>
+    </div>
   )
 }

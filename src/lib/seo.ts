@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { defaultLocale, localePath, locales, type Locale } from '@/i18n/config'
 import { site } from '@/content/site'
+import { personal } from '@/content/personal'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 
 /**
  * Public origin of the site, used for canonical URLs, hreflang, the sitemap
@@ -9,6 +11,10 @@ import { site } from '@/content/site'
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://cmonworks.com').replace(/\/+$/, '')
 
 const OG_LOCALE: Record<Locale, string> = { es: 'es_ES', en: 'en_GB' }
+
+export function getSiteName(): string {
+  return PERSONAL_PORTFOLIO_ENABLED ? `${site.brand} · ${personal.name}` : site.brand
+}
 
 /**
  * Per-page metadata with localized canonical + hreflang alternates.
@@ -44,7 +50,7 @@ export function pageMetadata({
   // /opengraph-image (es) and /en/opengraph-image are clean public URLs;
   // the auto-generated tag would be /es/..., which the proxy redirects.
   const resolvedTitle = typeof title === 'string' ? title : title.absolute
-  const siteName = `${site.brand} · ${site.name}`
+  const siteName = getSiteName()
   const image = { url: localePath(locale, '/opengraph-image'), width: 1200, height: 630, alt: siteName }
 
   return {

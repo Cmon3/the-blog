@@ -17,11 +17,15 @@ export type Project = {
   name: string
   /** Clasificación opcional en el laboratorio (MVP o producto). */
   kind?: ProjectKind
+  /** Una frase clara orientada al cliente: qué hace el producto. */
   tagline: Localized<string>
-  /** 2-4 frases, tono sobrio: qué es y para quién. */
+  /** 2-4 frases, tono sobrio: qué es y para quién, sin jerga técnica. */
   description: Localized<string>
-  /** Lo técnicamente interesante: lo que un reclutador/ingeniero querría leer. */
+  /** Puntos clave orientados al usuario/cliente (sin stack técnico), mostrados en modo estudio. */
+  features: Localized<string[]>
+  /** Lo técnicamente interesante (solo visible si PERSONAL_PORTFOLIO=true). */
   highlights: Localized<string[]>
+  /** Stack técnico (solo visible si PERSONAL_PORTFOLIO=true). */
   stack: string[]
   status: ProjectStatus
   year: number

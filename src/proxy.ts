@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { defaultLocale, locales } from '@/i18n/config'
+import { defaultLocale, locales, stripLocale } from '@/i18n/config'
+import { isPersonalRoute, PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 
 /**
  * Locale routing (Next 16 "proxy", formerly middleware).
@@ -10,8 +11,10 @@ import { defaultLocale, locales } from '@/i18n/config'
  *  - /en/...  -> pass through
  *  - /...     -> REWRITE to /es/... (the browser keeps the clean URL; only the
  *                internal route changes, so no extra round trip is needed)
- * Redirect is for URLs we want to change in the address bar; rewrite is for
- * mapping a public URL onto a different internal route.
+ *
+ * When `PERSONAL_PORTFOLIO` is not enabled (default), personal portfolio routes
+ * (/about, /blog, /blog/* in any locale) are rewritten to an unmatched internal
+ * route so Next serves the localized 404 page with HTTP 404.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -22,6 +25,13 @@ export function proxy(request: NextRequest) {
     const url = request.nextUrl.clone()
     url.pathname = pathname.slice(defaultLocale.length + 1) || '/'
     return NextResponse.redirect(url, 308)
+  }
+
+  if (!PERSONAL_PORTFOLIO_ENABLED && isPersonalRoute(stripLocale(pathname))) {
+    const url = request.nextUrl.clone()
+    // Two-segment unmatched path so it does not match /[locale] and renders global-not-found.tsx with HTTP 404.
+    url.pathname = '/__disabled__/404'
+    return NextResponse.rewrite(url)
   }
 
   if (locales.some(hasPrefix)) return NextResponse.next()

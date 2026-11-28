@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { localePath, type Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 import type { Project } from '@/content/types'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 import StatusBadge from './StatusBadge'
 import StackChips from './StackChips'
 import ButtonLink from './ButtonLink'
@@ -11,6 +12,8 @@ import ButtonLink from './ButtonLink'
  * The whole card is clickable through a "stretched link" (the title's ::after
  * covers the card) instead of wrapping everything in <a>: that keeps the
  * "Try it" button a valid, separate link (no nested anchors).
+ *
+ * Technical stack chips are only rendered when PERSONAL_PORTFOLIO_ENABLED is true.
  */
 export default function ProjectCard({
   project,
@@ -53,9 +56,11 @@ export default function ProjectCard({
       </h3>
       <p className={`mt-2 text-muted ${featured ? 'text-base sm:text-lg' : 'text-sm'}`}>{project.tagline[locale]}</p>
       {featured && <p className="mt-4 hidden text-sm leading-relaxed text-muted sm:block">{project.description[locale]}</p>}
-      <div className="mt-5">
-        <StackChips items={project.stack} limit={featured ? 6 : 4} />
-      </div>
+      {PERSONAL_PORTFOLIO_ENABLED && (
+        <div className="mt-5">
+          <StackChips items={project.stack} limit={featured ? 6 : 4} />
+        </div>
+      )}
       {demo && (
         <div className="relative z-10 mt-6 flex flex-wrap items-center gap-4">
           <ButtonLink href={demo} external externalNote={dict.common.externalLink}>

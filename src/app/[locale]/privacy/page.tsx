@@ -15,14 +15,29 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await resolveLocale(params)
   const dict = getDictionary(locale)
-  // TODO(legal): contenido pendiente de revisión legal (RGPD/LSSI)
+
   return (
     <Container narrow className="pt-10 sm:pt-16">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{dict.privacy.title}</h1>
-      <p className="mt-6 rounded-xl border border-dashed border-line p-5 text-muted" role="note">
-        {dict.privacy.notice}
-      </p>
-      <div className="mt-8">
+      <p className="mt-2 text-sm text-muted">{dict.privacy.updated}</p>
+      <div className="accent-line mt-6 w-16 rounded-full" aria-hidden="true" />
+
+      <p className="mt-8 leading-relaxed">{dict.privacy.intro}</p>
+
+      <div className="mt-10 space-y-8">
+        {dict.privacy.sections.map((section) => (
+          <section key={section.heading}>
+            <h2 className="text-lg font-semibold tracking-tight">{section.heading}</h2>
+            <div className="mt-3 space-y-3 leading-relaxed text-muted">
+              {section.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div className="mt-12">
         <ButtonLink href={localePath(locale, '/')} variant="secondary">
           {dict.privacy.back}
         </ButtonLink>

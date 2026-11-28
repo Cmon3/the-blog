@@ -1,13 +1,15 @@
 import type { Project } from './types'
 
 /**
- * Catálogo del laboratorio cmonworks: productos propios y MVPs.
+ * Catálogo del estudio/laboratorio cmonworks: productos propios y MVPs.
  * Añadir un MVP nuevo = copiar una entrada en este array.
  * El orden del array define el orden de visualización (el primero destaca en grande).
  *
  * Notas:
  * - `hidden: true` oculta un proyecto del sitio público, sitemap y rutas estáticas.
  * - `privateData: true` impide mostrar enlace a una instancia en vivo.
+ * - `features` se muestra en la web pública del estudio (orientado a cliente, sin stack).
+ * - `highlights` y `stack` se conservan solo para cuando `PERSONAL_PORTFOLIO=true`.
  */
 export const projects: Project[] = [
   {
@@ -15,12 +17,26 @@ export const projects: Project[] = [
     name: 'Visibia',
     kind: 'mvp',
     tagline: {
-      es: '¿Te recomienda la IA? Visibilidad en ChatGPT y Gemini para negocios locales',
-      en: 'Does AI recommend you? Visibility in ChatGPT and Gemini for local businesses',
+      es: '¿Te recomienda la IA? Auditoría de visibilidad en ChatGPT y Gemini para negocios locales',
+      en: 'Does AI recommend you? Visibility audit in ChatGPT and Gemini for local businesses',
     },
     description: {
       es: 'Auditoría gratuita de visibilidad en IA para negocios locales. Comprueba si ChatGPT, Gemini y Perplexity recomiendan tu negocio en tu ciudad, mide tu porcentaje de aparición frente a competidores y entrega 5 acciones concretas para mejorar.',
       en: 'A free AI visibility audit for local businesses. It checks whether ChatGPT, Gemini and Perplexity recommend your business in your city, measures your mention rate against competitors and delivers 5 concrete actions to improve.',
+    },
+    features: {
+      es: [
+        'Consultas en ChatGPT, Gemini y Perplexity adaptadas al sector y la ciudad de cada negocio',
+        'Porcentaje de aparición, detección de competidores recomendados y plan priorizado con 5 acciones prácticas',
+        'Informe claro, compartible e imprimible pensado para negocios locales, sin jerga técnica',
+        'Acceso directo y gratuito en visibia.cmonworks.com',
+      ],
+      en: [
+        'Queries across ChatGPT, Gemini and Perplexity tailored to each business category and city',
+        'Visibility rate, automatic detection of recommended competitors and a prioritised 5-action plan',
+        'Clear, shareable and print-ready report designed for local business owners without technical jargon',
+        'Free direct access at visibia.cmonworks.com',
+      ],
     },
     highlights: {
       es: [
@@ -52,8 +68,24 @@ export const projects: Project[] = [
       en: 'A chess tutor that talks: dictate your moves and learn from a real engine',
     },
     description: {
-      es: 'Aplicación web para aprender ajedrez en español. Juegas contra bots con motor Stockfish, dictas las jugadas por voz y, si quieres, un tutor con IA te explica por qué una jugada es mejor que otra. El tutor solo traduce el análisis del motor: nunca inventa evaluaciones ni variantes.',
-      en: 'A web app for learning chess in Spanish. You play against Stockfish-powered bots, dictate your moves by voice and, if you want, an AI tutor explains why one move beats another. The tutor only translates the engine\'s analysis: it never invents evaluations or lines.',
+      es: 'Aplicación web para aprender ajedrez en español. Juegas contra rivales adaptados a tu nivel, dictas las jugadas por voz y un tutor con IA te explica por qué una jugada es mejor que otra basándose siempre en el análisis real del motor, sin inventar variantes.',
+      en: 'A web app for learning chess in Spanish. You play against opponents matched to your level, dictate your moves by voice and an AI tutor explains why one move beats another based strictly on real engine analysis, never inventing lines.',
+    },
+    features: {
+      es: [
+        'Análisis de partidas en directo desde el navegador, sin instalar nada',
+        'Un tutor con IA que explica las jugadas apoyándose siempre en el análisis real del motor',
+        'Rivales con personalidad y distintos niveles de juego, de 400 a 2000 Elo',
+        'Dictado de jugadas por voz en español («caballo efe tres», «enroque corto») y explicaciones habladas',
+        'Tus partidas y tu progreso se guardan en tu dispositivo; crear cuenta es opcional',
+      ],
+      en: [
+        'Live game analysis right in the browser, with nothing to install',
+        'An AI tutor that explains moves grounded strictly in real engine analysis',
+        'Opponents with distinct playing styles calibrated from 400 to 2000 Elo',
+        'Spanish voice input for moves ("caballo efe tres", "enroque corto") and spoken explanations',
+        'Games and progress stay on your device; creating an account is optional',
+      ],
     },
     highlights: {
       es: [
@@ -90,8 +122,20 @@ export const projects: Project[] = [
       en: 'A local-first AI notepad for meetings',
     },
     description: {
-      es: 'Aplicación de escritorio que transcribe tus reuniones en directo y las convierte en notas limpias mientras tú te concentras en la conversación. El historial vive en una base de datos local y las notas se generan con un modelo que corre en tu propio equipo.',
-      en: 'A desktop app that transcribes your meetings live and turns them into clean notes while you focus on the conversation. History lives in a local database and notes are generated by a model running on your own machine.',
+      es: 'Aplicación de escritorio que transcribe tus reuniones en directo y las convierte en notas limpias mientras tú te concentras en la conversación. El historial vive en tu equipo y las notas se generan en local.',
+      en: 'A desktop app that transcribes your meetings live and turns them into clean notes while you focus on the conversation. History lives on your computer and notes are generated locally.',
+    },
+    features: {
+      es: [
+        'Transcripción en directo de reuniones mientras te concentras en la conversación',
+        'Generación automática de notas claras y estructuradas en tu propio equipo',
+        'Privacidad por defecto: tu historial permanece en local',
+      ],
+      en: [
+        'Live meeting transcription while you stay focused on the conversation',
+        'Automatic generation of clear, structured notes on your own computer',
+        'Private by default: your history stays local',
+      ],
     },
     highlights: {
       es: [
@@ -121,12 +165,28 @@ export const projects: Project[] = [
     name: 'Watchprint',
     kind: 'product',
     tagline: {
-      es: 'Sabe en qué se va tu tiempo en YouTube y ponte límites que se cumplan',
+      es: 'Descubre en qué se va tu tiempo en YouTube y ponte límites que se cumplan',
       en: 'See where your YouTube time goes and set limits that stick',
     },
     description: {
-      es: 'Extensión de Chrome y panel web que miden cuánto tiempo ves YouTube: por día, semana y mes, por categoría y por canal. Permite fijar límites blandos o duros. Funciona sin cuenta y sin conexión; una cuenta opcional sincroniza los datos entre ordenadores.',
-      en: 'A Chrome extension and web dashboard that measure how much time you spend on YouTube: per day, week and month, per category and per channel. You can set soft or hard limits. It works without an account and offline; an optional account syncs your data across computers.',
+      es: 'Extensión para el navegador y panel web que miden cuánto tiempo pasas en YouTube: por día, semana y mes, por categoría y por canal. Permite fijar límites blandos o duros, funciona sin cuenta y sin conexión, y ofrece sincronización opcional entre ordenadores.',
+      en: 'A browser extension and web dashboard that measure how much time you spend on YouTube: per day, week and month, per category and per channel. You can set soft or hard limits, use it offline without an account, and optionally sync across computers.',
+    },
+    features: {
+      es: [
+        'Mide tu tiempo real en YouTube por día, semana, mes, canal y categoría',
+        'Permite fijar límites blandos o duros para cumplir tus objetivos de uso',
+        'Distingue ver vídeos, escuchar en segundo plano y anuncios para contar solo el tiempo real',
+        'Propone categorías a partir de tus temas habituales y tú decides si aceptarlas',
+        'Funciona sin cuenta y sin conexión, con sincronización opcional entre ordenadores',
+      ],
+      en: [
+        'Measures your real YouTube time by day, week, month, channel and category',
+        'Lets you set soft or hard limits to stick to your usage goals',
+        'Tells watching, background listening and ads apart so only active watch time counts',
+        'Suggests categories from recurring topics while leaving you in control',
+        'Works offline with no account, with optional sync across computers',
+      ],
     },
     highlights: {
       es: [
@@ -156,12 +216,26 @@ export const projects: Project[] = [
     name: 'Quipu',
     kind: 'product',
     tagline: {
-      es: 'Tablero Kanban para organizarme a mí y a mis agentes de IA',
-      en: 'A Kanban board to organise me and my AI agents',
+      es: 'Tablero Kanban para coordinar tareas entre personas y agentes de IA',
+      en: 'A Kanban board to coordinate tasks between people and AI agents',
     },
     description: {
-      es: 'Panel personal de tareas y proyectos con estética oscura. Es el centro de coordinación entre una persona y varios agentes de IA, que leen y escriben tareas por una API con permisos mínimos.',
-      en: 'A personal task and project dashboard with a dark look. It is the coordination hub between one person and several AI agents, which read and write tasks through a least-privilege API.',
+      es: 'Panel de tareas y proyectos diseñado para coordinar el trabajo entre personas y agentes de IA. Cada agente consulta y actualiza tareas con permisos mínimos y un registro claro de cada cambio.',
+      en: 'A task and project dashboard designed to coordinate work between people and AI agents. Each agent reads and updates tasks with least-privilege permissions and a clear log of every change.',
+    },
+    features: {
+      es: [
+        'Tablero visual de tareas y proyectos con organización por columnas',
+        'Espacio de coordinación compartido entre personas y agentes de IA',
+        'Permisos separados para cada agente, revocables de forma independiente',
+        'Actualizaciones en tiempo real e historial de quién realizó cada cambio',
+      ],
+      en: [
+        'Visual task and project board organised by columns',
+        'Shared coordination workspace for people and AI agents',
+        'Separate permissions for each agent, independently revocable',
+        'Real-time updates and an audit history of who made each change',
+      ],
     },
     highlights: {
       es: [

@@ -2,9 +2,11 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { localePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
-import { site, about } from '@/content/site'
+import { site } from '@/content/site'
+import { about, personal } from '@/content/personal'
 import { getFeaturedProjects } from '@/content/projects'
 import { getPosts } from '@/lib/posts'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 import { pageMetadata } from '@/lib/seo'
 import { resolveLocale } from '@/lib/locale'
 import Container from '@/components/Container'
@@ -12,15 +14,19 @@ import Avatar from '@/components/Avatar'
 import ButtonLink from '@/components/ButtonLink'
 import ProjectGrid from '@/components/ProjectGrid'
 import PostCard from '@/components/PostCard'
+import ContactForm from '@/components/ContactForm'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const locale = await resolveLocale(params)
+  const dict = getDictionary(locale)
   return pageMetadata({
     locale,
     path: '/',
     // Absolute: the home title skips the "%s · cmonworks" template.
-    title: { absolute: site.homeTitle[locale] },
-    description: getDictionary(locale).meta.homeDescription,
+    title: {
+      absolute: PERSONAL_PORTFOLIO_ENABLED ? personal.homeTitle[locale] : site.homeTitle[locale],
+    },
+    description: PERSONAL_PORTFOLIO_ENABLED ? personal.homeDescription[locale] : dict.meta.homeDescription,
   })
 }
 
@@ -29,8 +35,80 @@ const h2 = 'text-2xl font-semibold tracking-tight'
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await resolveLocale(params)
   const dict = getDictionary(locale)
+
+  if (!PERSONAL_PORTFOLIO_ENABLED) {
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY
+
+    return (
+      <>
+        <section className="pt-10 sm:pt-20">
+          <Container>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+                {site.domain} · {site.labLabel[locale]}
+              </p>
+              <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{site.brand}</h1>
+              <p className="mt-2 text-lg text-muted">{site.subtitle[locale]}</p>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">{site.tagline[locale]}</p>
+            </div>
+            <div className="accent-line mt-8 w-16 rounded-full" aria-hidden="true" />
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="#productos">{dict.home.ctaProjects}</ButtonLink>
+              <ButtonLink href="#contacto" variant="secondary">
+                {dict.home.ctaContact}
+              </ButtonLink>
+            </div>
+          </Container>
+        </section>
+
+        <section id="productos" className="mt-16 sm:mt-24" aria-labelledby="projects-heading">
+          <Container>
+            <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline sm:gap-4">
+              <div>
+                <h2 id="projects-heading" className={h2}>
+                  {dict.home.projectsTitle}
+                </h2>
+                <p className="mt-1 text-sm text-muted">{dict.home.projectsSubtitle}</p>
+              </div>
+              <Link
+                href={localePath(locale, '/projects')}
+                className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:text-accent-hover"
+              >
+                {dict.home.projectsAll}
+              </Link>
+            </div>
+            <ProjectGrid projects={getFeaturedProjects()} locale={locale} dict={dict} />
+          </Container>
+        </section>
+
+        <section className="mt-16 sm:mt-24" aria-labelledby="behind-heading">
+          <Container narrow>
+            <h2 id="behind-heading" className={h2}>
+              {dict.home.behindTitle}
+            </h2>
+            <p className="mt-4 leading-relaxed text-muted">{site.behind[locale]}</p>
+          </Container>
+        </section>
+
+        <section id="contacto" className="mt-16 sm:mt-24" aria-labelledby="contact-heading">
+          <Container narrow>
+            <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+              <h2 id="contact-heading" className={h2}>
+                {dict.home.contactTitle}
+              </h2>
+              <p className="mt-2 text-muted">{dict.home.contactText}</p>
+              <div className="mt-6">
+                <ContactForm locale={locale} dict={dict.contact} accessKey={accessKey} idPrefix="home-contact" />
+              </div>
+            </div>
+          </Container>
+        </section>
+      </>
+    )
+  }
+
   const posts = (await getPosts(locale)).slice(0, 3)
-  const tagline = site.tagline?.[locale]
+  const tagline = personal.tagline?.[locale]
 
   return (
     <>
@@ -42,9 +120,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <p className="text-xs font-semibold uppercase tracking-wider text-accent">
                 {site.domain} · {site.labLabel[locale]}
               </p>
-              <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{site.name}</h1>
+              <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{personal.name}</h1>
               <p className="mt-2 text-lg text-muted">
-                {site.role[locale]} · {site.location[locale]}
+                {personal.role[locale]} · {site.location[locale]}
               </p>
               {tagline && <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">{tagline}</p>}
             </div>

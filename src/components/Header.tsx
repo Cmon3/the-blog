@@ -1,7 +1,8 @@
 /**
  * Header: brand (name + small dragonfly mark), locale-aware nav with active
  * state, accessible mobile menu and ES/EN switcher. Client component (needs
- * usePathname and open/close state); it receives the dictionary from the server.
+ * usePathname and open/close state); it receives the dictionary and feature
+ * flags from the server so no personal strings enter the client bundle.
  */
 
 'use client'
@@ -14,7 +15,15 @@ import { localePath, locales, stripLocale, type Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 import { site } from '@/content/site'
 
-export default function Header({ locale, dict }: { locale: Locale; dict: Dictionary['nav'] }) {
+export default function Header({
+  locale,
+  dict,
+  personalPortfolio = false,
+}: {
+  locale: Locale
+  dict: Dictionary['nav']
+  personalPortfolio?: boolean
+}) {
   const pathname = usePathname()
   // The menu is "open for" a specific pathname, so it closes automatically when
   // the path changes (no setState-in-effect needed).
@@ -23,16 +32,21 @@ export default function Header({ locale, dict }: { locale: Locale; dict: Diction
   const setOpen = (v: boolean) => setOpenFor(v ? pathname : null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
-  // The browser URL is /about (es) or /en/about, but during SSR of a rewritten
-  // request it may be /es/about. Stripping any locale prefix makes both agree.
+  // The browser URL is /projects (es) or /en/projects, but during SSR of a rewritten
+  // request it may be /es/projects. Stripping any locale prefix makes both agree.
   const barePath = stripLocale(pathname)
 
-  const navItems = [
-    { href: '/projects', label: dict.projects },
-    { href: '/blog', label: dict.blog },
-    { href: '/about', label: dict.about },
-    { href: '/contact', label: dict.contact },
-  ]
+  const navItems = personalPortfolio
+    ? [
+        { href: '/projects', label: dict.projects },
+        { href: '/blog', label: dict.blog },
+        { href: '/about', label: dict.about },
+        { href: '/contact', label: dict.contact },
+      ]
+    : [
+        { href: '/projects', label: dict.projects },
+        { href: '/contact', label: dict.contact },
+      ]
 
   const isActive = (href: string) => barePath === href || barePath.startsWith(`${href}/`)
 
