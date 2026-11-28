@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { localePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPosts } from '@/lib/posts'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 import { pageMetadata } from '@/lib/seo'
 import { resolveLocale } from '@/lib/locale'
 import Container from '@/components/Container'
@@ -9,12 +11,14 @@ import PostCard from '@/components/PostCard'
 import ButtonLink from '@/components/ButtonLink'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  if (!PERSONAL_PORTFOLIO_ENABLED) return {}
   const locale = await resolveLocale(params)
   const { meta } = getDictionary(locale)
   return pageMetadata({ locale, path: '/blog', title: meta.blogTitle, description: meta.blogDescription })
 }
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
+  if (!PERSONAL_PORTFOLIO_ENABLED) notFound()
   const locale = await resolveLocale(params)
   const dict = getDictionary(locale)
   const posts = await getPosts(locale) // drafts are already hidden in production

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { localePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
-import { about } from '@/content/site'
+import { about } from '@/content/personal'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 import { pageMetadata } from '@/lib/seo'
 import { resolveLocale } from '@/lib/locale'
 import Container from '@/components/Container'
@@ -10,6 +12,7 @@ import SocialLinks from '@/components/SocialLinks'
 import ButtonLink from '@/components/ButtonLink'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  if (!PERSONAL_PORTFOLIO_ENABLED) return {}
   const locale = await resolveLocale(params)
   const { meta } = getDictionary(locale)
   return pageMetadata({ locale, path: '/about', title: meta.aboutTitle, description: meta.aboutDescription })
@@ -18,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 const h2 = 'text-xl font-semibold tracking-tight'
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
+  if (!PERSONAL_PORTFOLIO_ENABLED) notFound()
   const locale = await resolveLocale(params)
   const dict = getDictionary(locale)
 

@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { localePath, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPostBySlug, getPostSlugs, getPosts } from '@/lib/posts'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 import { formatDate } from '@/lib/format'
 import { pageMetadata } from '@/lib/seo'
 import { resolveLocale } from '@/lib/locale'
@@ -17,6 +18,7 @@ type Props = { params: Promise<{ locale: string; slug: string }> }
 export const dynamicParams = false
 
 export async function generateStaticParams() {
+  if (!PERSONAL_PORTFOLIO_ENABLED) return []
   const perLocale = await Promise.all(
     locales.map(async (locale) => (await getPostSlugs(locale)).map((slug) => ({ locale, slug }))),
   )
@@ -24,6 +26,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!PERSONAL_PORTFOLIO_ENABLED) return {}
   const locale = await resolveLocale(params)
   const { slug } = await params
   let post
@@ -49,6 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PostPage({ params }: Props) {
+  if (!PERSONAL_PORTFOLIO_ENABLED) notFound()
   const locale = await resolveLocale(params)
   const { slug } = await params
   let post

@@ -1,8 +1,10 @@
 import { ImageResponse } from 'next/og'
 import { isLocale, locales } from '@/i18n/config'
 import { site } from '@/content/site'
+import { personal } from '@/content/personal'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 
-export const alt = `${site.brand} · ${site.name}`
+export const alt = PERSONAL_PORTFOLIO_ENABLED ? `${site.brand} · ${personal.name}` : site.brand
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -12,7 +14,7 @@ export function generateStaticParams() {
 }
 
 /**
- * Social share card: cmonworks lab brand + author + role on the same neutral/indigo look as the site.
+ * Social share card: neutral cmonworks studio card on the same stone/indigo palette as the site.
  * next/og only supports a CSS subset (flexbox, inline styles), hence the
  * inline styles; the thin gradient line mirrors `.accent-line`.
  */
@@ -20,7 +22,10 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
   const { locale } = await params
   const l = isLocale(locale) ? locale : 'es'
   const lab = site.labLabel[l]
-  const role = site.role[l]
+  const footerLine = PERSONAL_PORTFOLIO_ENABLED
+    ? `${personal.name} · ${personal.role[l]}`
+    : site.subtitle[l]
+
   return new ImageResponse(
     (
       <div
@@ -40,7 +45,7 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
           {`${site.domain} · ${lab}`}
         </div>
         <div style={{ marginTop: 16, fontSize: 92, fontWeight: 700, letterSpacing: -2 }}>{site.brand}</div>
-        <div style={{ marginTop: 16, fontSize: 40, color: '#57534e' }}>{`${site.name} · ${role}`}</div>
+        <div style={{ marginTop: 16, fontSize: 38, color: '#57534e' }}>{footerLine}</div>
       </div>
     ),
     size,

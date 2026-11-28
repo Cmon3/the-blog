@@ -12,6 +12,8 @@ import Footer from '@/components/Footer'
 import { isLocale, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { site } from '@/content/site'
+import { personal } from '@/content/personal'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 import { SITE_URL } from '@/lib/seo'
 
 // One typeface only (Inter): sober, very legible on mobile, and a single
@@ -31,11 +33,15 @@ export async function generateMetadata({
   const { locale } = await params
   if (!isLocale(locale)) return {}
   const dict = getDictionary(locale)
+  const defaultTitle = PERSONAL_PORTFOLIO_ENABLED ? personal.homeTitle[locale] : site.homeTitle[locale]
+  const defaultDescription = PERSONAL_PORTFOLIO_ENABLED
+    ? personal.homeDescription[locale]
+    : dict.meta.homeDescription
   return {
     // Relative URLs in canonical/hreflang/OG are resolved against this.
     metadataBase: new URL(SITE_URL),
-    title: { default: site.homeTitle[locale], template: `%s · ${site.brand}` },
-    description: dict.meta.homeDescription,
+    title: { default: defaultTitle, template: `%s · ${site.brand}` },
+    description: defaultDescription,
   }
 }
 
@@ -51,9 +57,40 @@ export default async function RootLayout({
   if (!isLocale(locale)) notFound()
   const dict = getDictionary(locale)
 
+  // Neutral studio JSON-LD (Organization + WebSite), without personal identity or personal links.
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
+        name: site.brand,
+        url: SITE_URL,
+        description: site.behind[locale],
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: site.location[locale],
+          addressCountry: 'ES',
+        },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: site.brand,
+        url: SITE_URL,
+        inLanguage: locale,
+        publisher: { '@id': `${SITE_URL}/#organization` },
+      },
+    ],
+  }
+
   return (
     <html lang={locale} className={inter.variable}>
       <body className="flex min-h-dvh flex-col font-sans">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         {/* First tab stop: lets keyboard users skip the header navigation. */}
         <a
           href="#main"
@@ -61,7 +98,7 @@ export default async function RootLayout({
         >
           {dict.common.skip}
         </a>
-        <Header locale={locale} dict={dict.nav} />
+        <Header locale={locale} dict={dict.nav} personalPortfolio={PERSONAL_PORTFOLIO_ENABLED} />
         <main id="main" className="flex-1">
           {children}
         </main>

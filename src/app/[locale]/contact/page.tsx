@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getDictionary } from '@/i18n/dictionaries'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 import { pageMetadata } from '@/lib/seo'
 import { resolveLocale } from '@/lib/locale'
 import Container from '@/components/Container'
@@ -26,19 +27,15 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       <div className="accent-line mt-6 w-16 rounded-full" aria-hidden="true" />
 
       <div className="mt-8">
-        {accessKey ? (
-          <ContactForm locale={locale} dict={dict.contact} accessKey={accessKey} />
-        ) : (
-          <p role="status" className="rounded-xl border border-line bg-surface p-5 text-muted">
-            {dict.contact.missingKey}
-          </p>
-        )}
+        <ContactForm locale={locale} dict={dict.contact} accessKey={accessKey} idPrefix="page-contact" />
       </div>
 
-      <div className="mt-12 border-t border-line pt-6">
-        <p className="text-sm text-muted">{dict.contact.elsewhere}</p>
-        <SocialLinks dict={dict} className="mt-1" />
-      </div>
+      {PERSONAL_PORTFOLIO_ENABLED && (
+        <div className="mt-12 border-t border-line pt-6">
+          <p className="text-sm text-muted">{dict.contact.elsewhere}</p>
+          <SocialLinks dict={dict} className="mt-1" />
+        </div>
+      )}
     </Container>
   )
 }

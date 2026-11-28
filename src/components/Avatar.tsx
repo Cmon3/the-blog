@@ -1,23 +1,24 @@
 import Image from 'next/image'
-import { site } from '@/content/site'
+import { personal } from '@/content/personal'
 
 /**
- * Profile picture. While `site.photo` is null it renders the initials ("SL");
- * as soon as the owner sets the path in site.ts the photo replaces them.
+ * Profile picture (used only when PERSONAL_PORTFOLIO=true).
+ * While `personal.photo` is null it renders the initials; as soon as the owner
+ * sets the path in personal.ts the photo replaces them.
  */
 export default function Avatar({ size = 96 }: { size?: number }) {
-  const initials = site.name
+  const initials = personal.name
     .split(/\s+/)
     .map((w) => w[0])
     .join('')
     .slice(0, 2)
     .toUpperCase()
 
-  if (site.photo) {
+  if (personal.photo) {
     return (
       <Image
-        src={site.photo}
-        alt={site.name}
+        src={personal.photo}
+        alt={personal.name}
         width={size}
         height={size}
         priority
@@ -29,7 +30,7 @@ export default function Avatar({ size = 96 }: { size?: number }) {
   return (
     <div
       role="img"
-      aria-label={site.name}
+      aria-label={personal.name}
       className="flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold tracking-tight text-accent ring-1 ring-line"
       style={{ width: size, height: size, fontSize: size * 0.34 }}
     >

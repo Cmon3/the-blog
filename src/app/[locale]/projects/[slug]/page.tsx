@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import { localePath, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getProjectBySlug, getProjects } from '@/content/projects'
+import { PERSONAL_PORTFOLIO_ENABLED } from '@/lib/features'
 import { pageMetadata } from '@/lib/seo'
 import { resolveLocale } from '@/lib/locale'
 import Container from '@/components/Container'
@@ -43,6 +44,9 @@ export default async function ProjectPage({ params }: Props) {
   const project = getProjectBySlug(slug)
   if (!project) notFound()
   const dict = getDictionary(locale)
+
+  const points = PERSONAL_PORTFOLIO_ENABLED ? project.highlights[locale] : project.features[locale]
+  const pointsHeading = PERSONAL_PORTFOLIO_ENABLED ? dict.projects.highlights : dict.projects.features
 
   return (
     <Container narrow className="pt-8 sm:pt-12">
@@ -90,28 +94,32 @@ export default async function ProjectPage({ params }: Props) {
         {project.privateData && <p className="mt-3 text-sm text-muted">{dict.projects.privateNote}</p>}
       </div>
 
-      <section className="mt-12" aria-labelledby="highlights-heading">
-        <h2 id="highlights-heading" className="text-xl font-semibold tracking-tight">
-          {dict.projects.highlights}
-        </h2>
-        <ul className="mt-4 space-y-3">
-          {project.highlights[locale].map((h) => (
-            <li key={h} className="flex gap-3 leading-relaxed text-muted">
-              <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-              <span>{h}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {points.length > 0 && (
+        <section className="mt-12" aria-labelledby="highlights-heading">
+          <h2 id="highlights-heading" className="text-xl font-semibold tracking-tight">
+            {pointsHeading}
+          </h2>
+          <ul className="mt-4 space-y-3">
+            {points.map((h) => (
+              <li key={h} className="flex gap-3 leading-relaxed text-muted">
+                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <section className="mt-12" aria-labelledby="stack-heading">
-        <h2 id="stack-heading" className="text-xl font-semibold tracking-tight">
-          {dict.projects.stack}
-        </h2>
-        <div className="mt-4">
-          <StackChips items={project.stack} />
-        </div>
-      </section>
+      {PERSONAL_PORTFOLIO_ENABLED && (
+        <section className="mt-12" aria-labelledby="stack-heading">
+          <h2 id="stack-heading" className="text-xl font-semibold tracking-tight">
+            {dict.projects.stack}
+          </h2>
+          <div className="mt-4">
+            <StackChips items={project.stack} />
+          </div>
+        </section>
+      )}
     </Container>
   )
 }

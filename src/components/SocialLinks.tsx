@@ -1,11 +1,11 @@
 import type { Dictionary } from '@/i18n/dictionaries'
-import { site } from '@/content/site'
+import { personal } from '@/content/personal'
 
-/** GitHub + LinkedIn text links (no email on the site, by design). */
+/** GitHub + LinkedIn text links (used only when PERSONAL_PORTFOLIO=true). */
 export default function SocialLinks({ dict, className = '' }: { dict: Dictionary; className?: string }) {
   const items = [
-    { href: site.links.github, label: dict.common.github },
-    { href: site.links.linkedin, label: dict.common.linkedin },
+    { href: personal.links.github, label: dict.common.github },
+    { href: personal.links.linkedin, label: dict.common.linkedin },
   ]
   return (
     <ul className={`flex flex-wrap gap-x-5 gap-y-1 ${className}`}>
