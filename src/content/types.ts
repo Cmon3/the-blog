@@ -9,10 +9,14 @@ export type Localized<T> = Record<Locale, T>
 
 export type ProjectStatus = 'live' | 'in-progress' | 'archived' | 'planning'
 
+export type ProjectKind = 'mvp' | 'product'
+
 export type Project = {
   /** Identificador para la URL (/projects/<slug>). Solo [a-z0-9-]. */
   slug: string
   name: string
+  /** Clasificación opcional en el laboratorio (MVP o producto). */
+  kind?: ProjectKind
   tagline: Localized<string>
   /** 2-4 frases, tono sobrio: qué es y para quién. */
   description: Localized<string>
@@ -30,6 +34,11 @@ export type Project = {
   cover?: string
   /** El dueño decide qué proyectos destacar en la home. */
   featured: boolean
+  /**
+   * true → proyecto oculto (no aparece en listas, home, sitemap ni rutas públicas).
+   * Útil para proyectos en revisión de nombre, marca o antes de publicar.
+   */
+  hidden?: boolean
   /**
    * true → la app maneja datos personales/financieros/de acceso.
    * Nunca se muestra enlace a una instancia en vivo ni login:

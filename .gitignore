@@ -12,6 +12,7 @@ node_modules/
 
 # Production build
 /build
+.vercel
 
 # Environment variables (keep these private!)
 .env.local

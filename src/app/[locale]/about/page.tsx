@@ -1,92 +1,98 @@
-import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { isLocale, localePath } from '@/i18n/config'
+import type { Metadata } from 'next'
+import { localePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { about } from '@/content/site'
+import { pageMetadata } from '@/lib/seo'
+import { resolveLocale } from '@/lib/locale'
+import Container from '@/components/Container'
+import StackChips from '@/components/StackChips'
+import SocialLinks from '@/components/SocialLinks'
+import ButtonLink from '@/components/ButtonLink'
 
-// Dot colors for the topic list; index-matched with dict.topics.
-const dotColors = ['bg-primary-purple', 'bg-secondary-indigo', 'bg-accent-green', 'bg-deep-purple', 'bg-emerald']
-const valueIcons = ['✨', '🧘', '🌱']
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = await resolveLocale(params)
+  const { meta } = getDictionary(locale)
+  return pageMetadata({ locale, path: '/about', title: meta.aboutTitle, description: meta.aboutDescription })
+}
 
-export default async function About({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params
-  if (!isLocale(locale)) notFound()
-  const dict = getDictionary(locale).about
+const h2 = 'text-xl font-semibold tracking-tight'
+
+export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = await resolveLocale(params)
+  const dict = getDictionary(locale)
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
-      {/* Hero Section */}
-      <div className="text-center mb-16">
-        <h1 className="text-4xl font-bold mb-6 bg-gradient-text bg-clip-text text-transparent">
-          {dict.title}
-        </h1>
-        <p className="text-xl text-gray-600 max-w-3xl mx-auto">{dict.subtitle}</p>
+    <Container narrow className="pt-10 sm:pt-16">
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{dict.about.title}</h1>
+      <div className="accent-line mt-6 w-16 rounded-full" aria-hidden="true" />
+
+      <div className="mt-8 space-y-5 leading-relaxed">
+        {about.intro[locale].map((p) => (
+          <p key={p}>{p}</p>
+        ))}
       </div>
 
-      {/* Main Content */}
-      <div className="prose prose-lg max-w-none">
-        <div className="bg-gradient-wing rounded-2xl p-8 mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-6">{dict.storyTitle}</h2>
-          <p className="text-gray-700 leading-relaxed mb-4">{dict.story1}</p>
-          <p className="text-gray-700 leading-relaxed">{dict.story2}</p>
-        </div>
+      <section className="mt-14" aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading" className={h2}>
+          {dict.about.timeline}
+        </h2>
+        <ol className="mt-6 space-y-8 border-l border-line pl-6">
+          {about.timeline.map((stage) => {
+            // A period ending in "–" means "still ongoing": append "hoy"/"now".
+            const period = stage.period.trimEnd().endsWith('–')
+              ? `${stage.period.trimEnd()} ${dict.common.now}`
+              : stage.period
+            return (
+              <li key={stage.period} className="relative">
+                <span
+                  className="absolute -left-[1.8125rem] top-2 h-2 w-2 rounded-full bg-accent ring-4 ring-bg"
+                  aria-hidden="true"
+                />
+                <p className="text-sm font-medium text-muted">{period}</p>
+                <h3 className="mt-1 text-lg font-semibold">{stage.title[locale]}</h3>
+                <p className="mt-2 leading-relaxed text-muted">{stage.text[locale]}</p>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
 
-        <div className="grid md:grid-cols-2 gap-12 mb-12">
-          <div>
-            <h2 className="text-2xl font-semibold text-gray-900 mb-4">{dict.topicsTitle}</h2>
-            <ul className="space-y-3 text-gray-700">
-              {dict.topics.map((topic, i) => (
-                <li key={topic} className="flex items-center space-x-3">
-                  <span className={`w-2 h-2 ${dotColors[i % dotColors.length]} rounded-full`}></span>
-                  <span>{topic}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="text-2xl font-semibold text-gray-900 mb-4">{dict.missionTitle}</h2>
-            <p className="text-gray-700 leading-relaxed mb-4">{dict.mission1}</p>
-            <p className="text-gray-700 leading-relaxed">{dict.mission2}</p>
-          </div>
+      <section className="mt-14" aria-labelledby="skills-heading">
+        <h2 id="skills-heading" className={h2}>
+          {dict.about.skills}
+        </h2>
+        <div className="mt-6 space-y-5">
+          {about.skills.map((g) => (
+            <div key={g.group.es}>
+              <h3 className="mb-2 text-sm font-medium text-muted">{g.group[locale]}</h3>
+              <StackChips items={g.items} />
+            </div>
+          ))}
         </div>
+      </section>
 
-        <div className="bg-white rounded-2xl p-8 shadow-md border border-gray-100">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-6 text-center">{dict.spiritTitle}</h2>
-          <div className="grid md:grid-cols-3 gap-8 text-center">
-            {dict.values.map((v, i) => (
-              <div key={v.title}>
-                <div className="w-16 h-16 bg-gradient-primary rounded-full mx-auto mb-4 flex items-center justify-center">
-                  <span className="text-white text-2xl">{valueIcons[i]}</span>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">{v.title}</h3>
-                <p className="text-gray-600">{v.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      <section className="mt-14" aria-labelledby="languages-heading">
+        <h2 id="languages-heading" className={h2}>
+          {dict.about.languages}
+        </h2>
+        <ul className="mt-4 space-y-1 text-muted">
+          {about.languages[locale].map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      </section>
 
-      {/* CTA Section */}
-      <div className="text-center mt-16 bg-gradient-wing rounded-2xl p-8">
-        <h2 className="text-2xl font-semibold text-gray-900 mb-4">{dict.joinTitle}</h2>
-        <p className="text-gray-700 mb-6 max-w-2xl mx-auto">{dict.joinText}</p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link
-            href={localePath(locale, '/posts')}
-            className="inline-flex items-center justify-center space-x-2 bg-gradient-primary text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition-all duration-300"
-          >
-            <span>{dict.exploreArticles}</span>
-            <span>→</span>
-          </Link>
-          <Link
-            href={localePath(locale, '/contact')}
-            className="inline-flex items-center justify-center space-x-2 border border-secondary-indigo text-secondary-indigo px-6 py-3 rounded-lg font-semibold hover:bg-secondary-indigo hover:text-white transition-all duration-300"
-          >
-            <span>{dict.getInTouch}</span>
-            <span>✉</span>
-          </Link>
+      <p className="mt-14 leading-relaxed text-muted">{about.offline[locale]}</p>
+
+      <section className="mt-14" aria-labelledby="elsewhere-heading">
+        <h2 id="elsewhere-heading" className={h2}>
+          {dict.about.elsewhere}
+        </h2>
+        <SocialLinks dict={dict} className="mt-2" />
+        <div className="mt-6">
+          <ButtonLink href={localePath(locale, '/contact')}>{dict.about.contactCta}</ButtonLink>
         </div>
-      </div>
-    </div>
+      </section>
+    </Container>
   )
 }
