@@ -1,78 +1,151 @@
 /**
- * Header Component
- * 
- * Displays the main navigation header for the blog with:
- * - Logo and site title
- * - Navigation menu with active state highlighting
- * - Responsive design
- * - Sticky positioning for better UX
+ * Header: brand (name + small dragonfly mark), locale-aware nav with active
+ * state, accessible mobile menu and ES/EN switcher. Client component (needs
+ * usePathname and open/close state); it receives the dictionary from the server.
  */
 
-'use client' // Required for client-side hooks like usePathname
+'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation' // Hook to get current page path
-import Image from 'next/image' // Optimized image component from Next.js
+import { usePathname } from 'next/navigation'
+import Image from 'next/image'
+import { localePath, locales, stripLocale, type Locale } from '@/i18n/config'
+import type { Dictionary } from '@/i18n/dictionaries'
+import { site } from '@/content/site'
 
-export default function Header() {
-  // Get current pathname to highlight active navigation item
+export default function Header({ locale, dict }: { locale: Locale; dict: Dictionary['nav'] }) {
   const pathname = usePathname()
+  // The menu is "open for" a specific pathname, so it closes automatically when
+  // the path changes (no setState-in-effect needed).
+  const [openFor, setOpenFor] = useState<string | null>(null)
+  const open = openFor === pathname
+  const setOpen = (v: boolean) => setOpenFor(v ? pathname : null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
-  // Navigation menu items - easy to modify or add new pages
+  // The browser URL is /about (es) or /en/about, but during SSR of a rewritten
+  // request it may be /es/about. Stripping any locale prefix makes both agree.
+  const barePath = stripLocale(pathname)
+
   const navItems = [
-    { href: '/', label: 'Home' },
-    { href: '/posts', label: 'Posts' },
-    { href: '/about', label: 'About' },
-    { href: '/contact', label: 'Contact' },
+    { href: '/projects', label: dict.projects },
+    { href: '/blog', label: dict.blog },
+    { href: '/about', label: dict.about },
+    { href: '/contact', label: dict.contact },
   ]
 
+  const isActive = (href: string) => barePath === href || barePath.startsWith(`${href}/`)
+
+  // Escape closes the menu and returns focus to the toggle button.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenFor(null)
+        buttonRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
+  const linkClass = (href: string) =>
+    `inline-flex min-h-11 items-center text-sm font-medium transition-colors hover:text-accent ${
+      isActive(href) ? 'text-accent' : 'text-muted'
+    }`
+
+  const switcher = (
+    <div className="flex items-center gap-1 text-xs" role="group" aria-label={dict.language}>
+      {locales.map((l) => (
+        <Link
+          key={l}
+          href={localePath(l, barePath)}
+          hrefLang={l}
+          lang={l}
+          aria-current={l === locale ? 'true' : undefined}
+          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md font-semibold uppercase transition-colors ${
+            l === locale ? 'bg-accent-soft text-accent' : 'text-muted hover:text-accent'
+          }`}
+        >
+          {l}
+        </Link>
+      ))}
+    </div>
+  )
+
   return (
-    // Sticky header that stays at top when scrolling
-    <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-      {/* Container with max width and center alignment */}
-      <div className="max-w-6xl mx-auto px-4">
-        {/* Flexbox layout: logo on left, nav on right */}
-        <div className="flex items-center justify-between h-16">
-          
-          {/* Logo and site title - clickable link to home */}
-          <Link href="/" className="flex items-center space-x-3">
-            <Image
-              src="/dragonfly_blog_logo.svg" // Logo from public folder
-              alt="The Wiggliest"
-              width={65}
-              height={65}
-              className="drop-shadow-sm" // Subtle shadow for depth
-            />
-            {/* Site title with gradient text effect */}
-            <h1 className="text-2xl font-bold bg-gradient-text bg-clip-text text-transparent">
-              The Wiggliest
-            </h1>
+    <header className="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <div className="flex h-16 items-center justify-between">
+          <Link
+            href={localePath(locale, '/')}
+            aria-label={dict.homeLabel}
+            className="flex min-h-11 items-center gap-2.5"
+          >
+            {/* Decorative mark: the brand name next to it already says who this is. */}
+            <Image src="/dragonfly_blog_logo.svg" alt="" width={32} height={20} aria-hidden="true" />
+            <span className="text-base font-semibold tracking-tight">{site.brand}</span>
           </Link>
 
-          {/* Main navigation menu */}
-          <nav>
-            <ul className="flex space-x-8">
-              {/* Loop through navigation items */}
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={`relative text-gray-600 hover:text-secondary-indigo font-medium transition-colors duration-300 ${
-                      // Highlight current page with different color
-                      pathname === item.href ? 'text-secondary-indigo' : ''
-                    }`}
-                  >
-                    {item.label}
-                    {/* Active page indicator - colored bar under current page */}
-                    {pathname === item.href && (
-                      <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-primary rounded-full"></span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {/* Desktop navigation */}
+          <div className="hidden items-center gap-6 md:flex">
+            <nav aria-label={dict.mainNav}>
+              <ul className="flex gap-6">
+                {navItems.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={localePath(locale, item.href)}
+                      aria-current={isActive(item.href) ? 'page' : undefined}
+                      className={linkClass(item.href)}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            {switcher}
+          </div>
+
+          {/* Mobile menu toggle */}
+          <button
+            ref={buttonRef}
+            type="button"
+            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-muted hover:text-accent md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? dict.closeMenu : dict.openMenu}
+            onClick={() => setOpen(!open)}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
+            </svg>
+          </button>
         </div>
+      </div>
+
+      {/* Mobile panel: contents only rendered when open; `hidden` keeps it out of the a11y tree */}
+      <div id="mobile-menu" hidden={!open} className="border-t border-line bg-bg md:hidden">
+        {open && (
+          <div className="mx-auto max-w-5xl space-y-2 px-4 py-3 sm:px-6">
+            <nav aria-label={dict.mainNav}>
+              <ul>
+                {navItems.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={localePath(locale, item.href)}
+                      aria-current={isActive(item.href) ? 'page' : undefined}
+                      className={`flex ${linkClass(item.href)}`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            {switcher}
+          </div>
+        )}
       </div>
     </header>
   )

@@ -1,68 +1,46 @@
-# 🦋 The Wiggliest
+# cmonworks · Laboratorio de MVPs de Simón Luque
 
-A modern, responsive blog inspired by the beauty and transformation of dragonflies. Built with Next.js and featuring a custom theme with elegant purple, indigo, and green gradients.
+Escaparate del laboratorio de MVPs ([cmonworks.com](https://cmonworks.com)) y portfolio personal bilingüe (ES en la raíz, EN bajo `/en/`). Next.js 16 (App Router) + React 19 + Tailwind v4, todo estático.
 
-## ✨ About
+## Rutas
 
-The Wiggliest embodies the spirit of transformation and growth. Like the dragonfly's remarkable metamorphosis from water to air, this blog is a space where thoughts take flight and ideas undergo beautiful transformations.
+`/` · `/projects` (Laboratorio) · `/projects/[slug]` · `/blog` · `/blog/[slug]` · `/about` · `/contact` · `/privacy` (más `/sitemap.xml`, `/robots.txt`, favicon e imagen Open Graph). Las mismas rutas existen bajo `/en/`.
 
-## 🎨 Design Philosophy
+## Dónde está cada cosa
 
-The design draws inspiration from the dragonfly's grace and symbolism:
+- `src/content/site.ts`: marca (`cmonworks`), nombre, rol, enlaces, textos de "sobre mí", trayectoria y habilidades.
+- `src/content/projects.ts`: catálogo del laboratorio (un MVP o producto nuevo = una entrada en el array).
+- `content/posts/{es,en}/*.mdx`: artículos del blog.
+- `src/i18n/dictionaries.ts`: textos de la interfaz (ES es la fuente; EN tiene el mismo tipo, así que una traducción olvidada rompe el build).
+- `src/app/globals.css`: colores y tipografía (variables CSS; modo oscuro automático).
 
-- **Purple & Indigo**: Representing wisdom, transformation, and deeper understanding
-- **Emerald Green**: Symbolizing growth, renewal, and connection to nature  
-- **Gradients**: Mimicking the iridescent beauty of dragonfly wings
-- **Clean, Modern Layout**: Reflecting the graceful simplicity of dragonfly flight
+## Añadir un MVP o producto
 
-## 🌟 Features
+Copia una entrada de `src/content/projects.ts`, rellena los textos en `es` y `en` y ajusta `slug`, `kind` (`'mvp'` o `'product'`), `status`, `links`, `privateData`, `featured` y `hidden`. Los proyectos con `hidden: true` no se publican ni entran en el sitemap; los proyectos con `privateData: true` nunca muestran enlace a demo. Guía detallada en `content/README.md`.
 
-- **Responsive Design**: Beautiful on desktop, tablet, and mobile
-- **Modern Tech Stack**: Built with Next.js, TypeScript, and Tailwind CSS
-- **Blog Functionality**: Home page, blog listing, individual posts, about, and contact
-- **Performance Optimized**: Fast loading and smooth navigation
-- **SEO Friendly**: Properly structured for search engines
+## Añadir un post
 
-## 📖 Content Focus
+Crea `content/posts/es/<slug>.mdx` (y la versión en `content/posts/en/`) con el frontmatter `title`, `date`, `excerpt`, `tags` y, opcionalmente, `draft: true`. Los borradores solo se ven en desarrollo.
 
-The blog explores themes of:
+## Variables de entorno
 
-- Personal growth and transformation
-- Technology and digital innovation
-- Mindfulness and well-being
-- Nature-inspired insights
-- Philosophy and life reflections
+Copia `.env.local.example` a `.env.local`:
 
-## 🦋 The Dragonfly Symbolism
+- `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`: clave de [Web3Forms](https://web3forms.com) para el formulario de contacto (es pública por diseño). Sin ella, `/contact` muestra un aviso en lugar del formulario.
+- `NEXT_PUBLIC_SITE_URL`: URL pública del sitio (canónicas, sitemap, Open Graph). Por defecto `https://cmonworks.com`.
 
-Dragonflies represent:
-- **Transformation**: Embracing change as a catalyst for growth
-- **Adaptability**: Moving gracefully between different environments
-- **Perspective**: Seeing the world through a multifaceted lens
-- **Mindfulness**: Living fully in the present moment
-- **Grace**: Moving through life's challenges with elegance
+## Comandos
 
-## 🚀 Live Demo
+```bash
+npm run dev     # localhost:3000
+npm run build   # build de producción (comprueba tipos)
+npm start       # sirve el build
+npm run lint
+```
 
-Visit the blog to explore articles on transformation, technology, and thoughtful living.
+## Pendiente del dueño
 
-## 🛠️ Built With
-
-- [Next.js](https://nextjs.org/) - React framework for production
-- [TypeScript](https://www.typescriptlang.org/) - Type-safe JavaScript
-- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [Inter Font](https://fonts.google.com/specimen/Inter) - Clean, readable typography
-
-## 📱 Responsive Experience
-
-The blog adapts beautifully to all screen sizes, ensuring a great reading experience whether you're on a phone during your commute or settling in with a laptop for a longer read.
-
-## 🤝 Connect
-
-Feel free to explore the blog and reach out through the contact page if you'd like to discuss the content, share feedback, or connect about similar interests.
-
----
-
-> *"Like the dragonfly that transforms from water to air, may your ideas take flight and inspire transformation in others."*
-
-**Happy reading! 🦋✨**
+- Política de privacidad (`/privacy` es un marcador; contenido pendiente de revisión legal, RGPD/LSSI).
+- `site.photo` en `src/content/site.ts` (hasta entonces se muestran las iniciales).
+- Confirmar la URL de LinkedIn y configurar `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` en Vercel para activar el formulario de contacto.
+- Revisión de nombre/marca de Chirimoya (actualmente oculta con `hidden: true` en `src/content/projects.ts`).

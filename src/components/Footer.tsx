@@ -1,50 +1,27 @@
-/**
- * Footer Component
- * 
- * Simple footer with copyright and utility links
- * - Responsive layout (stacked on mobile, side-by-side on desktop)
- * - Placeholder links for privacy, terms, and RSS feed
- * - Consistent styling with the rest of the site
- */
+import Link from 'next/link'
+import { localePath, type Locale } from '@/i18n/config'
+import type { Dictionary } from '@/i18n/dictionaries'
+import { site } from '@/content/site'
+import Container from './Container'
+import SocialLinks from './SocialLinks'
 
-export default function Footer() {
+export default function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
-    // Footer with light background and top border
-    <footer className="bg-gray-50 border-t border-gray-200 mt-16">
-      {/* Container matching the header's max width */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Responsive flex layout - vertical on mobile, horizontal on desktop */}
-        <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-          
-          {/* Copyright text */}
-          <p className="text-sm text-gray-600">
-            &copy; 2025 The Wiggliest. All rights reserved.
-          </p>
-          
-          {/* Footer navigation links */}
-          <div className="flex space-x-6">
-            {/* Note: These are placeholder links - replace "#" with actual URLs */}
-            <a
-              href="#" // TODO: Replace with actual privacy policy URL
-              className="text-sm text-gray-600 hover:text-secondary-indigo transition-colors"
-            >
-              Privacy
-            </a>
-            <a
-              href="#" // TODO: Replace with actual terms of service URL
-              className="text-sm text-gray-600 hover:text-secondary-indigo transition-colors"
-            >
-              Terms
-            </a>
-            <a
-              href="#" // TODO: Replace with actual RSS feed URL
-              className="text-sm text-gray-600 hover:text-secondary-indigo transition-colors"
-            >
-              RSS
-            </a>
-          </div>
-        </div>
-      </div>
+    <footer className="mt-24 border-t border-line">
+      <Container className="flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted">
+          © {new Date().getFullYear()} {site.brand} · {site.name}. {dict.footer.rights}
+        </p>
+        <nav aria-label={dict.footer.social} className="flex flex-wrap items-center gap-x-5">
+          <SocialLinks dict={dict} />
+          <Link
+            href={localePath(locale, '/privacy')}
+            className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-fg"
+          >
+            {dict.footer.privacy}
+          </Link>
+        </nav>
+      </Container>
     </footer>
   )
 }

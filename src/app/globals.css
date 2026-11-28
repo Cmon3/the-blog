@@ -1,50 +1,189 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
+/*
+ * Design tokens: "sober with a touch of color".
+ * Why plain CSS variables on :root (and not only @theme): dark mode is just
+ * "redefine the variables", so no component needs a `dark:` class. `@theme
+ * inline` below then exposes them as Tailwind utilities (bg-bg, text-muted,
+ * border-line, bg-accent...) that point at the variable, so they follow the
+ * theme automatically.
+ *
+ * Contrast (WCAG AA, checked by hand): fg/bg > 15:1, muted/bg ~7.5:1 (light)
+ * and ~8:1 (dark), accent text/bg ~6:1, button text on accent > 6:1.
+ */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --bg: #fafaf9; /* warm gray, stone-50 */
+  --surface: #ffffff;
+  --fg: #1c1917;
+  --muted: #57534e;
+  --line: #e7e5e4;
+  --accent: #4f46e5; /* indigo, the primary color of the old palette */
+  --accent-hover: #4338ca;
+  --accent-on: #ffffff; /* text on top of a solid accent background */
+  --accent-soft: #eef2ff;
+  --dot-live: #059669; /* green: only in tiny details */
+  --dot-progress: #7c3aed; /* purple: only in tiny details */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+    --bg: #0c0a09;
+    --surface: #1c1917;
+    --fg: #fafaf9;
+    --muted: #a8a29e;
+    --line: #292524;
+    --accent: #818cf8;
+    --accent-hover: #a5b4fc;
+    --accent-on: #0c0a09; /* white on light indigo would fail AA */
+    --accent-soft: #1e1b4b;
+    --dot-live: #34d399;
+    --dot-progress: #a78bfa;
   }
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-on: var(--accent-on);
+  --color-accent-soft: var(--accent-soft);
+  --color-dot-live: var(--dot-live);
+  --color-dot-progress: var(--dot-progress);
+  /* --font-inter is injected by next/font in the root layout. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+/* A thin indigo > violet > green line: the only "gradient" on the site. */
+@utility accent-line {
+  height: 2px;
+  background-image: linear-gradient(90deg, #4f46e5, #7c3aed, #059669);
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
+/* Base styles live in @layer base: in Tailwind v4 unlayered CSS beats every
+   utility, so anything global and unlayered would override our classes. */
+@layer base {
   html {
-    color-scheme: dark;
+    /* Anchor jumps would otherwise hide under the sticky header. */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  *,
+  ::after,
+  ::before {
+    border-color: var(--line);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+/*
+ * Minimal typography for MDX posts, written by hand instead of adding
+ * @tailwindcss/typography: posts are plain prose (headings, lists, links,
+ * code, quotes), ~40 lines cover it, and we avoid a dependency plus its
+ * default colors fighting our tokens in dark mode.
+ */
+@layer components {
+  .prose-post {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+  .prose-post > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-post h2 {
+    margin-top: 2.25em;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .prose-post h3 {
+    margin-top: 1.75em;
+    font-size: 1.2rem;
+    line-height: 1.4;
+    font-weight: 650;
+  }
+  .prose-post a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-post a:hover {
+    color: var(--accent-hover);
+  }
+  .prose-post ul,
+  .prose-post ol {
+    padding-left: 1.5em;
+  }
+  .prose-post ul {
+    list-style: disc;
+  }
+  .prose-post ol {
+    list-style: decimal;
+  }
+  .prose-post li + li {
+    margin-top: 0.4em;
+  }
+  .prose-post blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 1em;
+    color: var(--muted);
+  }
+  .prose-post code {
+    background: var(--accent-soft);
+    border-radius: 0.25rem;
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+  .prose-post pre {
+    overflow-x: auto; /* long code scrolls inside the block, never the page */
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 1em;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .prose-post pre code {
+    background: none;
+    padding: 0;
+  }
+  .prose-post hr {
+    border-color: var(--line);
+    margin-block: 2.5em;
+  }
+  .prose-post img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+}
+
+/* Respect users who ask for less motion: collapse every transition/animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::after,
+  ::before {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

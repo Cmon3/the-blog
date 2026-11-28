@@ -12,6 +12,7 @@ node_modules/
 
 # Production build
 /build
+.vercel
 
 # Environment variables (keep these private!)
 .env.local
@@ -62,3 +63,4 @@ backup/
 # Package lock files (choose one based on your preference)
 # yarn.lock
 # pnpm-lock.yaml
+*.tsbuildinfo
